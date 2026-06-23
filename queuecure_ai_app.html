@@ -1,0 +1,714 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,system-ui);background:var(--color-background-tertiary,#f5f5f5);color:var(--color-text-primary,#1a1a1a);min-height:100vh}
+:root{--blue:#1565C0;--blue-light:#E3F2FD;--blue-mid:#1976D2;--green:#2E7D32;--green-light:#E8F5E9;--red:#C62828;--red-light:#FFEBEE;--amber:#F57F17;--amber-light:#FFF8E1;--teal:#00695C;--teal-light:#E0F2F1;--surface:#ffffff;--surface2:#F8FAFF;--border:rgba(0,0,0,0.1);--radius:10px;--shadow:0 2px 8px rgba(0,0,0,0.08)}
+.nav{background:var(--blue);color:#fff;display:flex;align-items:center;gap:0;padding:0;height:56px;position:sticky;top:0;z-index:100}
+.nav-logo{padding:0 20px;font-size:17px;font-weight:500;white-space:nowrap;border-right:1px solid rgba(255,255,255,0.2)}
+.nav-tabs{display:flex;height:100%;overflow-x:auto}
+.nav-tab{padding:0 18px;cursor:pointer;font-size:13px;border:none;background:transparent;color:rgba(255,255,255,0.75);height:100%;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap}
+.nav-tab:hover{background:rgba(255,255,255,0.1);color:#fff}
+.nav-tab.active{color:#fff;border-bottom-color:#fff;background:rgba(255,255,255,0.12)}
+.nav-right{margin-left:auto;padding:0 16px;display:flex;align-items:center;gap:12px;font-size:13px}
+.badge{background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:20px;font-size:12px}
+.page{display:none;padding:20px;max-width:1200px;margin:0 auto}
+.page.active{display:block}
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:500;color:var(--color-text-secondary,#666)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{background:var(--surface2);border-radius:8px;padding:14px 16px}
+.metric-val{font-size:26px;font-weight:500;line-height:1.2}
+.metric-label{font-size:12px;color:var(--color-text-secondary,#666);margin-top:2px}
+.metric-blue{border-left:3px solid var(--blue)}
+.metric-green{border-left:3px solid var(--green)}
+.metric-red{border-left:3px solid var(--red)}
+.metric-amber{border-left:3px solid var(--amber)}
+input,select,textarea{width:100%;padding:9px 12px;border:0.5px solid var(--border);border-radius:8px;font-size:14px;background:var(--surface);color:var(--color-text-primary,#1a1a1a);outline:none;transition:border-color .2s}
+input:focus,select:focus{border-color:var(--blue)}
+.form-group{margin-bottom:12px}
+label{font-size:12px;font-weight:500;color:var(--color-text-secondary,#555);display:block;margin-bottom:4px}
+.btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-mid)}
+.btn-success{background:var(--green);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-amber{background:var(--amber);color:#fff}
+.btn-ghost{background:transparent;border:0.5px solid var(--border);color:var(--color-text-primary,#333)}
+.btn-ghost:hover{background:var(--surface2)}
+.btn-full{width:100%;padding:11px}
+.priority-normal{background:#E3F2FD;color:#0D47A1;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.priority-priority{background:#FFF3E0;color:#E65100;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.priority-emergency{background:#FFEBEE;color:#B71C1C;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:500;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+.status-waiting{color:#1565C0;background:#E3F2FD;padding:3px 8px;border-radius:4px;font-size:11px}
+.status-in-consultation{color:#2E7D32;background:#E8F5E9;padding:3px 8px;border-radius:4px;font-size:11px}
+.status-completed{color:#4E342E;background:#EFEBE9;padding:3px 8px;border-radius:4px;font-size:11px}
+.status-skipped{color:#6D4C41;background:#FBE9E7;padding:3px 8px;border-radius:4px;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 12px;font-size:11px;font-weight:500;color:var(--color-text-secondary,#666);border-bottom:0.5px solid var(--border);background:var(--surface2)}
+td{padding:10px 12px;border-bottom:0.5px solid var(--border);vertical-align:middle}
+tr:hover td{background:var(--surface2)}
+.token-badge{font-family:monospace;font-weight:600;font-size:15px;color:var(--blue)}
+.voice-btn{width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .2s;background:var(--blue-light);color:var(--blue)}
+.voice-btn.listening{background:var(--red-light);color:var(--red);animation:pulse 0.8s infinite}
+.voice-panel{background:var(--surface2);border:0.5px solid var(--border);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--color-text-secondary,#555);min-height:44px}
+.toast{position:fixed;bottom:20px;right:20px;background:#1a1a1a;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;z-index:999;animation:slideUp .3s ease;max-width:320px}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.waiting-room{background:linear-gradient(135deg,#0D1B2A 0%,#1565C0 100%);min-height:calc(100vh - 56px);color:#fff;display:flex;flex-direction:column;align-items:center;padding:40px 20px}
+.now-serving{font-size:13px;letter-spacing:3px;opacity:0.7;text-transform:uppercase;margin-bottom:8px}
+.token-display{font-size:100px;font-weight:700;letter-spacing:2px;font-family:monospace;line-height:1;margin-bottom:8px;text-shadow:0 0 40px rgba(255,255,255,0.3)}
+.token-name{font-size:22px;opacity:0.85;margin-bottom:4px}
+.room-info{font-size:14px;opacity:0.6;margin-bottom:40px}
+.queue-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;width:100%;max-width:800px}
+.queue-card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:16px;text-align:center}
+.queue-token{font-size:28px;font-weight:600;font-family:monospace}
+.queue-pos{font-size:12px;opacity:0.6;margin-bottom:4px}
+.queue-wait{font-size:13px;color:#81D4FA;margin-top:6px}
+.ticker{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.08);padding:12px 20px;border-radius:8px;margin-bottom:32px;width:100%;max-width:800px;justify-content:center;font-size:14px;opacity:0.8}
+.analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.chart-wrapper{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.radio-group{display:flex;gap:8px;flex-wrap:wrap}
+.radio-opt{padding:6px 12px;border:0.5px solid var(--border);border-radius:6px;cursor:pointer;font-size:12px;transition:all .2s}
+.radio-opt.selected{background:var(--blue);color:#fff;border-color:var(--blue)}
+.section-title{font-size:14px;font-weight:500;margin-bottom:12px;color:var(--color-text-primary,#333)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row>*{flex:1}
+.actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.settings-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px 20px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#4CAF50;display:inline-block;animation:pulse 1.5s infinite;margin-right:6px}
+.empty{text-align:center;padding:40px;color:var(--color-text-secondary,#888);font-size:13px}
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 56px);padding:20px}
+.login-card{background:var(--surface);border:0.5px solid var(--border);border-radius:16px;padding:36px;width:100%;max-width:380px}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo h1{font-size:22px;font-weight:600;color:var(--blue)}
+.login-logo p{font-size:13px;color:var(--color-text-secondary,#666);margin-top:4px}
+.divider{height:0.5px;background:var(--border);margin:16px 0}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-logo">🏥 QueueCure AI</div>
+  <div class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" onclick="showPage('receptionist')">Receptionist</button>
+    <button class="nav-tab" onclick="showPage('waitingroom')">Waiting Room</button>
+    <button class="nav-tab" onclick="showPage('analytics')">Analytics</button>
+  </div>
+  <div class="nav-right">
+    <span class="badge"><span class="live-dot"></span>Live</span>
+    <span style="font-size:12px;opacity:0.8" id="clockDisplay"></span>
+  </div>
+</div>
+
+<!-- RECEPTIONIST PAGE -->
+<div class="page active" id="page-receptionist">
+  <div class="grid2" style="gap:20px">
+
+    <!-- LEFT: Add Patient -->
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header">
+          <span style="font-size:15px;font-weight:500">Add Patient</span>
+          <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Voice command">🎤</button>
+        </div>
+        <div class="voice-panel" id="voicePanel">Say "Add patient [name] age [number]" or tap 🎤</div>
+
+        <div style="margin-top:14px">
+          <div class="row">
+            <div class="form-group">
+              <label>Patient Name</label>
+              <input type="text" id="f_name" placeholder="Rahul Kumar">
+            </div>
+            <div class="form-group">
+              <label>Age</label>
+              <input type="number" id="f_age" placeholder="25" min="1" max="120" style="width:80px">
+            </div>
+          </div>
+          <div class="row">
+            <div class="form-group">
+              <label>Gender</label>
+              <select id="f_gender">
+                <option>Male</option><option>Female</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="f_phone" placeholder="9876543210">
+            </div>
+          </div>
+          <div class="row">
+            <div class="form-group">
+              <label>Doctor</label>
+              <select id="f_doctor">
+                <option>Dr. Priya Sharma</option>
+                <option>Dr. Arjun Mehta</option>
+                <option>Dr. Kavitha Rao</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Consultation Type</label>
+              <select id="f_ctype">
+                <option>General</option><option>Follow-up</option><option>Emergency</option><option>Dental</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <div class="radio-group" id="priorityGroup">
+              <div class="radio-opt selected" onclick="setPriority('normal',this)">Normal</div>
+              <div class="radio-opt" onclick="setPriority('priority',this)">Priority</div>
+              <div class="radio-opt" onclick="setPriority('emergency',this)" style="border-color:#EF9A9A">🚨 Emergency</div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="addPatient()" style="margin-top:4px">Generate Token</button>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="card">
+        <div class="section-title">Queue Settings</div>
+        <div class="row">
+          <div class="form-group">
+            <label>Avg. Consultation Time (min)</label>
+            <input type="number" id="s_avgTime" value="8" min="1" max="60" onchange="updateSettings()">
+          </div>
+          <div class="form-group">
+            <label>Consultation Rooms</label>
+            <input type="number" id="s_rooms" value="2" min="1" max="10" onchange="updateSettings()">
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--color-text-secondary,#666)" id="settingsInfo">
+          Estimated throughput: 2 patients / 8 min slot
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Queue Table -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:15px;font-weight:500">Live Queue</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-success btn-sm" onclick="callNext()">📢 Call Next</button>
+          </div>
+        </div>
+
+        <!-- Current serving -->
+        <div id="currentServingBanner" style="display:none;background:var(--green-light);border:1px solid #A5D6A7;border-radius:8px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px">
+          <span style="font-size:22px">🩺</span>
+          <div>
+            <div style="font-size:11px;color:var(--green);font-weight:500;text-transform:uppercase;letter-spacing:1px">Now Serving</div>
+            <div style="font-size:18px;font-weight:600;font-family:monospace" id="servingToken">—</div>
+            <div style="font-size:13px;color:var(--color-text-secondary,#666)" id="servingName">—</div>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Token</th><th>Patient</th><th>Priority</th><th>Status</th><th>Wait</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="queueTableBody">
+              <tr><td colspan="6" class="empty">No patients yet. Add one to get started.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="actions-row" style="margin-top:16px">
+          <button class="btn btn-ghost" onclick="skipCurrent()">⏭ Skip Token</button>
+          <button class="btn btn-ghost" onclick="recallSkipped()">🔄 Recall Skipped</button>
+          <button class="btn btn-danger" onclick="completeConsultation()">✅ Complete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WAITING ROOM PAGE -->
+<div class="page" id="page-waitingroom">
+  <div class="waiting-room">
+    <div class="ticker">
+      <span>🏥</span>
+      <span id="tickerText">Welcome to City Health Clinic — Please maintain silence in waiting area</span>
+    </div>
+
+    <div style="text-align:center;margin-bottom:40px">
+      <div class="now-serving">Now Serving</div>
+      <div class="token-display" id="wr_currentToken">—</div>
+      <div class="token-name" id="wr_currentName">Waiting for first patient</div>
+      <div class="room-info" id="wr_roomInfo">Please proceed when your token is called</div>
+    </div>
+
+    <div style="font-size:13px;opacity:0.6;text-transform:uppercase;letter-spacing:2px;margin-bottom:16px">Upcoming</div>
+    <div class="queue-list" id="wr_queueList">
+      <div class="queue-card" style="opacity:0.5;text-align:center;grid-column:1/-1">
+        <p style="font-size:14px">Queue is empty</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYTICS PAGE -->
+<div class="page" id="page-analytics">
+  <div class="analytics-grid">
+    <div class="metric metric-blue"><div class="metric-val" id="a_total">0</div><div class="metric-label">Total Patients Today</div></div>
+    <div class="metric metric-green"><div class="metric-val" id="a_completed">0</div><div class="metric-label">Completed</div></div>
+    <div class="metric metric-amber"><div class="metric-val" id="a_waiting">0</div><div class="metric-label">Waiting</div></div>
+    <div class="metric metric-red"><div class="metric-val" id="a_emergency">0</div><div class="metric-label">Emergencies</div></div>
+    <div class="metric" style="border-left:3px solid var(--teal)"><div class="metric-val" id="a_avgWait">0m</div><div class="metric-label">Avg Wait Time</div></div>
+    <div class="metric" style="border-left:3px solid #7B1FA2"><div class="metric-val" id="a_skipped">0</div><div class="metric-label">Skipped</div></div>
+  </div>
+
+  <div class="chart-wrapper">
+    <div style="font-size:14px;font-weight:500;margin-bottom:16px">Hourly Patient Flow</div>
+    <div style="position:relative;height:220px">
+      <canvas id="hourlyChart" role="img" aria-label="Hourly patient registrations for today">Patient flow data</canvas>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="chart-wrapper">
+      <div style="font-size:14px;font-weight:500;margin-bottom:16px">Queue Status Distribution</div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="position:relative;height:160px;flex:1">
+          <canvas id="statusChart" role="img" aria-label="Distribution of patient statuses">Status distribution</canvas>
+        </div>
+        <div id="statusLegend" style="font-size:12px;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+    <div class="chart-wrapper">
+      <div style="font-size:14px;font-weight:500;margin-bottom:16px">Priority Breakdown</div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="position:relative;height:160px;flex:1">
+          <canvas id="priorityChart" role="img" aria-label="Priority breakdown of patients">Priority data</canvas>
+        </div>
+        <div id="priorityLegend" style="font-size:12px;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Recent Consultation History</div>
+    <table>
+      <thead><tr><th>Token</th><th>Patient</th><th>Doctor</th><th>Duration</th><th>Status</th></tr></thead>
+      <tbody id="historyTableBody">
+        <tr><td colspan="5" class="empty">No consultations completed yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let patients = [];
+let tokenCounter = 1;
+let currentPriority = 'normal';
+let settings = { avgTime: 8, rooms: 2 };
+let consultHistory = [];
+let hourlyData = new Array(24).fill(0);
+let charts = {};
+let recognition = null;
+let isListening = false;
+let currentServing = null;
+
+function genToken(){
+  return 'A' + String(tokenCounter++).padStart(3,'0');
+}
+
+function setPriority(p,el){
+  currentPriority = p;
+  document.querySelectorAll('.radio-opt').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function addPatient(){
+  const name = document.getElementById('f_name').value.trim();
+  const age = document.getElementById('f_age').value;
+  const gender = document.getElementById('f_gender').value;
+  const phone = document.getElementById('f_phone').value.trim();
+  const doctor = document.getElementById('f_doctor').value;
+  const ctype = document.getElementById('f_ctype').value;
+  if(!name){showToast('Please enter patient name');return;}
+  if(!age){showToast('Please enter patient age');return;}
+
+  const patient = {
+    id: Date.now(),
+    token: genToken(),
+    name, age, gender, phone, doctor, ctype,
+    priority: currentPriority,
+    status: 'waiting',
+    addedAt: new Date(),
+    estimatedWait: 0
+  };
+
+  if(currentPriority === 'emergency'){
+    const firstNormal = patients.findIndex(p=>p.priority==='normal'&&p.status==='waiting');
+    if(firstNormal >= 0) patients.splice(firstNormal,0,patient);
+    else patients.unshift(patient);
+  } else if(currentPriority === 'priority'){
+    const firstNormal = patients.findIndex(p=>p.priority==='normal'&&p.status==='waiting');
+    if(firstNormal >= 0) patients.splice(firstNormal,0,patient);
+    else patients.push(patient);
+  } else {
+    patients.push(patient);
+  }
+
+  hourlyData[new Date().getHours()]++;
+  recalcWaitTimes();
+  renderQueue();
+  renderWaitingRoom();
+  updateAnalytics();
+
+  const msg = `Token ${patient.token} generated for ${name}`;
+  showToast(`✅ ${msg}`);
+  speak(msg);
+
+  document.getElementById('f_name').value='';
+  document.getElementById('f_age').value='';
+  document.getElementById('f_phone').value='';
+}
+
+function recalcWaitTimes(){
+  let pos = 0;
+  const avgT = settings.avgTime;
+  const rooms = settings.rooms;
+  const activeInConsult = patients.filter(p=>p.status==='in-consultation').length;
+  let slot = Math.max(0, activeInConsult - rooms + 1);
+
+  patients.filter(p=>p.status==='waiting').forEach((p,i)=>{
+    pos++;
+    p.queuePos = pos;
+    p.estimatedWait = Math.ceil((slot + Math.ceil(pos/rooms)) * avgT);
+    slot = Math.max(0, slot - rooms);
+  });
+}
+
+function callNext(){
+  const next = patients.find(p=>p.status==='waiting');
+  if(!next){showToast('No patients in queue');return;}
+  if(currentServing) currentServing.status='waiting';
+  next.status='in-consultation';
+  next.calledAt = new Date();
+  currentServing = next;
+
+  document.getElementById('currentServingBanner').style.display='flex';
+  document.getElementById('servingToken').textContent = next.token;
+  document.getElementById('servingName').textContent = next.name;
+
+  const room = Math.ceil(Math.random()*settings.rooms);
+  const announcement = `Token ${next.token}, ${next.name}, please proceed to Consultation Room ${room}`;
+  showToast(`📢 ${announcement}`);
+  speak(announcement);
+  recalcWaitTimes();
+  renderQueue();
+  renderWaitingRoom();
+  updateAnalytics();
+}
+
+function completeConsultation(){
+  if(!currentServing){showToast('No active consultation');return;}
+  currentServing.status='completed';
+  currentServing.completedAt = new Date();
+  const dur = currentServing.calledAt ? Math.round((new Date()-currentServing.calledAt)/60000) : settings.avgTime;
+  consultHistory.unshift({...currentServing, duration: Math.max(1,dur)});
+  if(consultHistory.length>20) consultHistory.pop();
+  currentServing=null;
+  document.getElementById('currentServingBanner').style.display='none';
+  showToast('✅ Consultation completed');
+  recalcWaitTimes();
+  renderQueue();
+  renderWaitingRoom();
+  updateAnalytics();
+}
+
+function skipCurrent(){
+  if(!currentServing){showToast('No active consultation to skip');return;}
+  currentServing.status='skipped';
+  currentServing=null;
+  document.getElementById('currentServingBanner').style.display='none';
+  showToast('⏭ Token skipped');
+  recalcWaitTimes();
+  renderQueue();
+  renderWaitingRoom();
+  updateAnalytics();
+}
+
+function recallSkipped(){
+  const skipped = patients.find(p=>p.status==='skipped');
+  if(!skipped){showToast('No skipped tokens to recall');return;}
+  skipped.status='waiting';
+  const firstNormal = patients.findIndex(p=>p.priority==='normal'&&p.status==='waiting');
+  if(firstNormal>0) patients.splice(firstNormal,0,patients.splice(patients.indexOf(skipped),1)[0]);
+  showToast(`🔄 Token ${skipped.token} recalled`);
+  speak(`Token ${skipped.token} recalled. ${skipped.name}, please proceed to reception.`);
+  recalcWaitTimes();
+  renderQueue();
+  renderWaitingRoom();
+  updateAnalytics();
+}
+
+function renderQueue(){
+  const tbody = document.getElementById('queueTableBody');
+  const active = patients.filter(p=>p.status!=='completed');
+  if(!active.length){
+    tbody.innerHTML='<tr><td colspan="6" class="empty">Queue is clear</td></tr>';
+    return;
+  }
+  tbody.innerHTML = active.map(p=>{
+    const wait = p.status==='waiting' ? `~${p.estimatedWait}m` : p.status==='in-consultation'?'Now':'—';
+    return `<tr>
+      <td><span class="token-badge">${p.token}</span></td>
+      <td><strong style="font-size:13px">${p.name}</strong><br><span style="font-size:11px;color:var(--color-text-secondary,#777)">${p.age}y • ${p.gender}</span></td>
+      <td><span class="priority-${p.priority}">${p.priority==='emergency'?'🚨 ':''}${p.priority.charAt(0).toUpperCase()+p.priority.slice(1)}</span></td>
+      <td><span class="status-${p.status.replace(' ','-')}">${p.status==='in-consultation'?'In Consultation':p.status.charAt(0).toUpperCase()+p.status.slice(1)}</span></td>
+      <td style="font-size:13px">${wait}</td>
+      <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px" onclick="removePatient(${p.id})">Remove</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function removePatient(id){
+  patients = patients.filter(p=>p.id!==id);
+  if(currentServing && currentServing.id===id) currentServing=null;
+  recalcWaitTimes();
+  renderQueue();
+  renderWaitingRoom();
+  updateAnalytics();
+}
+
+function renderWaitingRoom(){
+  const serving = patients.find(p=>p.status==='in-consultation');
+  const wr_token = document.getElementById('wr_currentToken');
+  const wr_name = document.getElementById('wr_currentName');
+  const wr_room = document.getElementById('wr_roomInfo');
+
+  if(serving){
+    wr_token.textContent = serving.token;
+    wr_name.textContent = serving.name;
+    wr_room.textContent = `Consultation Room ${Math.ceil(Math.random()*settings.rooms)} • ${serving.doctor}`;
+  } else {
+    wr_token.textContent = '—';
+    wr_name.textContent = 'Waiting for next patient';
+    wr_room.textContent = 'Please be seated';
+  }
+
+  const waiting = patients.filter(p=>p.status==='waiting').slice(0,6);
+  const list = document.getElementById('wr_queueList');
+  if(!waiting.length){
+    list.innerHTML='<div class="queue-card" style="grid-column:1/-1;text-align:center;opacity:0.5"><p style="font-size:14px">Queue is clear</p></div>';
+    return;
+  }
+  list.innerHTML = waiting.map((p,i)=>`
+    <div class="queue-card">
+      <div class="queue-pos">#${i+1} in queue</div>
+      <div class="queue-token">${p.token}</div>
+      <div style="font-size:12px;opacity:0.7;margin-top:4px">${p.name}</div>
+      <div class="queue-wait">~${p.estimatedWait} min wait</div>
+      ${p.priority==='emergency'?'<div style="color:#EF5350;font-size:11px;margin-top:4px">🚨 Emergency</div>':''}
+    </div>
+  `).join('');
+}
+
+function updateAnalytics(){
+  const total = patients.length;
+  const completed = patients.filter(p=>p.status==='completed').length;
+  const waiting = patients.filter(p=>p.status==='waiting').length;
+  const emergency = patients.filter(p=>p.priority==='emergency').length;
+  const skipped = patients.filter(p=>p.status==='skipped').length;
+  const avgWait = waiting>0 ? Math.round(patients.filter(p=>p.status==='waiting').reduce((s,p)=>s+p.estimatedWait,0)/waiting) : 0;
+
+  document.getElementById('a_total').textContent = total;
+  document.getElementById('a_completed').textContent = completed;
+  document.getElementById('a_waiting').textContent = waiting;
+  document.getElementById('a_emergency').textContent = emergency;
+  document.getElementById('a_skipped').textContent = skipped;
+  document.getElementById('a_avgWait').textContent = avgWait+'m';
+
+  // History table
+  const htbody = document.getElementById('historyTableBody');
+  if(!consultHistory.length){
+    htbody.innerHTML='<tr><td colspan="5" class="empty">No consultations yet</td></tr>';
+  } else {
+    htbody.innerHTML = consultHistory.slice(0,8).map(h=>`<tr>
+      <td><span class="token-badge">${h.token}</span></td>
+      <td>${h.name}</td>
+      <td style="font-size:12px">${h.doctor}</td>
+      <td>${h.duration} min</td>
+      <td><span class="status-completed">Completed</span></td>
+    </tr>`).join('');
+  }
+
+  updateCharts(total,completed,waiting,skipped,emergency);
+}
+
+let chartsReady = false;
+function updateCharts(total,completed,waiting,skipped,emergency){
+  if(!chartsReady) return;
+
+  // Hourly
+  const hCtx = document.getElementById('hourlyChart');
+  const hours = Array.from({length:12},(_,i)=>{const h=(new Date().getHours()-11+i+24)%24;return h+':00'});
+  const hData = Array.from({length:12},(_,i)=>hourlyData[(new Date().getHours()-11+i+24)%24]);
+  if(charts.hourly){charts.hourly.data.labels=hours;charts.hourly.data.datasets[0].data=hData;charts.hourly.update();}
+  else charts.hourly=new Chart(hCtx,{type:'bar',data:{labels:hours,datasets:[{label:'Patients',data:hData,backgroundColor:'#1976D2',borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}});
+
+  // Status donut
+  const sCtx = document.getElementById('statusChart');
+  const sData=[waiting,completed,patients.filter(p=>p.status==='in-consultation').length,skipped];
+  const sLabels=['Waiting','Completed','In Consult','Skipped'];
+  const sColors=['#1976D2','#2E7D32','#F57F17','#BF360C'];
+  if(charts.status){charts.status.data.datasets[0].data=sData;charts.status.update();}
+  else charts.status=new Chart(sCtx,{type:'doughnut',data:{labels:sLabels,datasets:[{data:sData,backgroundColor:sColors,borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'65%'}});
+  const sl=document.getElementById('statusLegend');
+  sl.innerHTML=sLabels.map((l,i)=>`<span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:${sColors[i]};flex-shrink:0"></span>${l}: ${sData[i]}</span>`).join('');
+
+  // Priority donut
+  const pCtx=document.getElementById('priorityChart');
+  const pData=[patients.filter(p=>p.priority==='normal').length,patients.filter(p=>p.priority==='priority').length,emergency];
+  const pLabels=['Normal','Priority','Emergency'];
+  const pColors=['#1976D2','#F57F17','#C62828'];
+  if(charts.priority){charts.priority.data.datasets[0].data=pData;charts.priority.update();}
+  else charts.priority=new Chart(pCtx,{type:'doughnut',data:{labels:pLabels,datasets:[{data:pData,backgroundColor:pColors,borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'65%'}});
+  const pl=document.getElementById('priorityLegend');
+  pl.innerHTML=pLabels.map((l,i)=>`<span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:${pColors[i]};flex-shrink:0"></span>${l}: ${pData[i]}</span>`).join('');
+}
+
+function updateSettings(){
+  settings.avgTime = parseInt(document.getElementById('s_avgTime').value)||8;
+  settings.rooms = parseInt(document.getElementById('s_rooms').value)||1;
+  document.getElementById('settingsInfo').textContent = `Estimated throughput: ${settings.rooms} patient${settings.rooms>1?'s':''} / ${settings.avgTime} min slot`;
+  recalcWaitTimes();
+  renderQueue();
+  renderWaitingRoom();
+}
+
+// Voice
+function toggleVoice(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    showToast('Voice recognition not supported in this browser');
+    return;
+  }
+  if(isListening){stopVoice();return;}
+  startVoice();
+}
+
+function startVoice(){
+  const SpeechRec = window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition = new SpeechRec();
+  recognition.lang='en-IN';
+  recognition.continuous=false;
+  recognition.interimResults=true;
+  isListening=true;
+  document.getElementById('voiceBtn').classList.add('listening');
+  document.getElementById('voicePanel').textContent='🎙 Listening... speak now';
+
+  recognition.onresult=e=>{
+    const transcript = Array.from(e.results).map(r=>r[0].transcript).join('').toLowerCase();
+    document.getElementById('voicePanel').textContent='Heard: "'+transcript+'"';
+    if(e.results[e.results.length-1].isFinal){
+      processVoiceCommand(transcript);
+      stopVoice();
+    }
+  };
+  recognition.onerror=()=>{stopVoice();showToast('Voice error — try again');};
+  recognition.onend=()=>{if(isListening)stopVoice();};
+  recognition.start();
+}
+
+function stopVoice(){
+  isListening=false;
+  document.getElementById('voiceBtn').classList.remove('listening');
+  if(recognition)try{recognition.stop();}catch(e){}
+}
+
+function processVoiceCommand(cmd){
+  const addMatch = cmd.match(/add patient (.+?) age (\d+)/i);
+  if(addMatch){
+    document.getElementById('f_name').value = addMatch[1].trim().replace(/\b\w/g,l=>l.toUpperCase());
+    document.getElementById('f_age').value = addMatch[2];
+    document.getElementById('voicePanel').textContent = `✅ Filled: ${addMatch[1]}, age ${addMatch[2]}. Review and click Generate Token.`;
+    showToast(`Filled form for ${addMatch[1]}`);
+    return;
+  }
+  if(cmd.includes('call next')||cmd.includes('அடுத்த நோயாளி')){callNext();document.getElementById('voicePanel').textContent='✅ Called next patient';return;}
+  if(cmd.includes('skip')){skipCurrent();document.getElementById('voicePanel').textContent='✅ Token skipped';return;}
+  if(cmd.includes('recall')||cmd.includes('complete')&&cmd.includes('consult')){if(cmd.includes('recall'))recallSkipped();else completeConsultation();return;}
+  const timeMatch = cmd.match(/set.*time.*?(\d+)\s*min/i);
+  if(timeMatch){document.getElementById('s_avgTime').value=timeMatch[1];updateSettings();document.getElementById('voicePanel').textContent=`✅ Consultation time set to ${timeMatch[1]} min`;return;}
+  document.getElementById('voicePanel').textContent=`❓ Command not recognized: "${cmd}". Try "Call next patient" or "Add patient [name] age [N]"`;
+}
+
+function speak(text){
+  if(!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='en-IN';
+  u.rate=0.9;
+  u.pitch=1;
+  speechSynthesis.speak(u);
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='analytics')updateAnalytics();
+}
+
+function showToast(msg){
+  const old=document.querySelector('.toast');
+  if(old)old.remove();
+  const t=document.createElement('div');
+  t.className='toast';
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clockDisplay').textContent=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+
+// seed some demo patients
+function seedDemo(){
+  const demoPatients=[
+    {name:'Priya Venkat',age:34,gender:'Female',priority:'emergency',doctor:'Dr. Priya Sharma'},
+    {name:'Rahul Kumar',age:28,gender:'Male',priority:'normal',doctor:'Dr. Arjun Mehta'},
+    {name:'Kavitha Nair',age:52,gender:'Female',priority:'priority',doctor:'Dr. Kavitha Rao'},
+    {name:'Suresh Babu',age:45,gender:'Male',priority:'normal',doctor:'Dr. Priya Sharma'},
+    {name:'Anjali Devi',age:22,gender:'Female',priority:'normal',doctor:'Dr. Arjun Mehta'},
+  ];
+  demoPatients.forEach((d,i)=>{
+    const p={id:Date.now()+i,token:genToken(),...d,ctype:'General',phone:'',status:'waiting',addedAt:new Date(),estimatedWait:0};
+    if(d.priority==='emergency') patients.unshift(p);
+    else patients.push(p);
+    hourlyData[new Date().getHours()]++;
+  });
+  recalcWaitTimes();
+  renderQueue();
+  renderWaitingRoom();
+}
+
+window.addEventListener('load',()=>{
+  chartsReady=true;
+  seedDemo();
+  updateAnalytics();
+  updateClock();
+  setInterval(updateClock,1000);
+  setInterval(()=>{recalcWaitTimes();renderQueue();},30000);
+});
+</script>
+</body>
+</html>
